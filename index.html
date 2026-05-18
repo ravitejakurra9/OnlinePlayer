@@ -8,28 +8,39 @@
 <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
 
 <style>
-  body {
+  html, body {
     margin: 0;
-    background: #000;
-    font-family: Arial, sans-serif;
+    padding: 0;
+    background: black;
+    height: 100%;
+    width: 100%;
   }
 
   .container {
     width: 100%;
     height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
   }
 
   video {
     width: 100%;
-    max-width: 1000px;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Fix Plyr fullscreen issue */
+  .plyr {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .plyr__video-wrapper {
+    height: 100% !important;
   }
 
   .error {
     color: white;
     text-align: center;
+    padding-top: 20px;
   }
 </style>
 </head>
@@ -43,9 +54,9 @@
 <div id="error" class="error"></div>
 
 <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 
 <script>
-  // Get video URL from query
   const params = new URLSearchParams(window.location.search);
   const videoUrl = params.get("video");
 
@@ -55,9 +66,9 @@
   if (!videoUrl) {
     errorDiv.innerHTML = "❌ No video URL provided";
   } else {
-    // Detect format
+
+    // HLS support
     if (videoUrl.endsWith(".m3u8")) {
-      // HLS Support
       if (Hls.isSupported()) {
         const hls = new Hls();
         hls.loadSource(videoUrl);
@@ -72,15 +83,23 @@
     const player = new Plyr(video, {
       controls: [
         'play', 'progress', 'current-time',
-        'mute', 'volume', 'settings', 'fullscreen'
+        'mute', 'volume', 'settings',
+        'fullscreen'
       ],
-      settings: ['quality', 'speed']
+      settings: ['speed']
     });
 
+    // Fix fullscreen bug
+    player.on('enterfullscreen', () => {
+      document.querySelector('.container').style.width = "100%";
+      document.querySelector('.container').style.height = "100%";
+    });
+
+    // autoplay
     video.play().catch(() => {});
   }
 
-  // Disable inspect shortcuts (basic protection)
+  // Disable inspect (basic protection)
   document.addEventListener('keydown', function(e) {
     if (
       e.key === "F12" ||
@@ -91,9 +110,6 @@
     }
   });
 </script>
-
-<!-- HLS JS -->
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 
 </body>
 </html>
